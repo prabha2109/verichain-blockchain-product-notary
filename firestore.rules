@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isManufacturer() {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "manufacturer";
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // User profiles
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isSignedIn(); // Allow others to see who created a block if needed, but restrict list
+      allow list: if false; 
+      allow create: if isOwner(userId) && request.resource.data.role in ["manufacturer", "consumer"];
+      allow update: if isOwner(userId) && (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'company'])
+      );
+    }
+
+    // Blockchain Blocks
+    match /blocks/{blockHash} {
+      allow get: if true; // Publicly verifiable
+      allow list: if true; // Consumers might want to see history
+      allow create: if isManufacturer() && 
+                    request.resource.data.manufacturerId == request.auth.uid &&
+                    request.resource.data.hash == blockHash;
+    }
+
+    // Chain State
+    match /chainInfo/state {
+      allow get: if true;
+      allow write: if isManufacturer();
+    }
+  }
+}

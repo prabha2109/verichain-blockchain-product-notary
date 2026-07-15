@@ -1,0 +1,64 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Stores user roles and basic information.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["manufacturer", "consumer"] },
+        "name": { "type": "string" },
+        "company": { "type": "string", "description": "Manufacturer's company name" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "ProductBlock": {
+      "title": "Blockchain Block",
+      "description": "A single block in the ledger containing product data.",
+      "type": "object",
+      "properties": {
+        "index": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "prevHash": { "type": "string" },
+        "hash": { "type": "string" },
+        "data": {
+          "type": "object",
+          "properties": {
+            "brand": { "type": "string" },
+            "name": { "type": "string" },
+            "batch": { "type": "string" },
+            "manufacturingDate": { "type": "string" },
+            "expiryDate": { "type": "string" },
+            "productId": { "type": "string" },
+            "price": { "type": "string" },
+            "size": { "type": "string" },
+            "type": { "type": "string" }
+          }
+        },
+        "manufacturerId": { "type": "string" }
+      },
+      "required": ["index", "timestamp", "prevHash", "hash", "data", "manufacturerId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles and roles"
+    },
+    "/blocks/{blockHash}": {
+      "schema": "ProductBlock",
+      "description": "Immutable ledger of products"
+    },
+    "/chainInfo/state": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "lastHash": { "type": "string" },
+          "blockCount": { "type": "number" }
+        }
+      },
+      "description": "Global state of the blockchain"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "VeriChain: Blockchain Product Notary",
+  "description": "A blockchain-powered supply chain solution to combat counterfeit products using SHA-256 hashing and QR code verification.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "Decentralized Ledger Logic",
+    "QR Code Notarization",
+    "SHA-256 Cryptographic Hashing",
+    "Real-time Product Verification",
+    "Manufacturer Asset Management"
+  ]
+}
